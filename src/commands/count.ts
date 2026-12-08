@@ -25,8 +25,12 @@ async function execute(interaction: ChatInputCommandInteraction) {
             if (user === "enabled") continue;
             message += "<@" + user + ">: " + count + "\n";
         }
-        await interaction.reply({content: message, flags: [MessageFlags.Ephemeral]});
+        await interaction.reply({ content: message, flags: [MessageFlags.Ephemeral] });
     } else if (option === "clear") {
+        if (interaction.member?.user.id != "1113319860760494161") {
+            await interaction.reply("https://giphy.com/embed/9x07BxFuLA8jrRB4I8");
+            return;
+        }
         for (const [user, _] of Object.entries(guilds[interaction.guildId!])) {
             if (user === "enabled") continue;
             guilds[interaction.guildId!][user] = 0;
