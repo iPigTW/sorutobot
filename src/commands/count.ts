@@ -1,0 +1,38 @@
+import { ChatInputCommandInteraction, MessageFlags, SlashCommandBuilder } from "discord.js";
+import path from "path";
+import fs from "fs/promises";
+const DB_PATH = path.join(__dirname, "../db.json");
+
+let data = new SlashCommandBuilder()
+    .setName("count")
+    .setDescription("查詢髒話次數")
+    .addStringOption(option => option
+        .setName("option")
+        .setDescription("check 或 clear")
+        .addChoices(
+            { name: "check", value: "check" },
+            { name: "clear", value: "clear" }
+        )
+        .setRequired(true));
+async function execute(interaction: ChatInputCommandInteraction) {
+    const option = interaction.options.getString("option")
+    const dbRaw = await fs.readFile(DB_PATH, "utf-8");
+    const db = JSON.parse(dbRaw);
+    const guilds = db.guilds as Record<string, Record<string, number>>;
+    if (option === "check") {
+        let message = "以下是本群組罵髒話的次數\n";
+        for (const [user, count] of Object.entries(guilds[interaction.guildId!])) {
+            if (user === "enabled") continue;
+            message += "<@" + user + ">: " + count + "\n";
+        }
+        await interaction.reply({content: message, flags: [MessageFlags.Ephemeral]});
+    } else if (option === "clear") {
+        for (const [user, _] of Object.entries(guilds[interaction.guildId!])) {
+            if (user === "enabled") continue;
+            guilds[interaction.guildId!][user] = 0;
+            await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2));
+        }
+        await interaction.reply("清除完畢")
+    }
+}
+export default { data, execute }
