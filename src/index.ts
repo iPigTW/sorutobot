@@ -6,12 +6,13 @@ import dict from "./commands/dict"
 import eye from "./commands/react";
 import nocurse from "./commands/nocurse";
 import count from "./commands/count";
+import axios from "axios";
 
 const TOKEN = process.env.TOKEN
 const apiUrl = "https://www.sigure.tw/api/dict/jp/search-dict"
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildMessageReactions, GatewayIntentBits.MessageContent] });
 const DB_PATH = path.join(__dirname, "./db.json");
-const CURSE_WORDS = ["幹", "幹你娘", "靠北", "操你媽", "你媽死了", "傻逼", "憨兒", "他媽", "屌你老母", "黑鬼", "尼哥", "去死", "nigga", "nigger", "雞掰"]
+
 
 interface Command {
     data: SlashCommandOptionsOnlyBuilder
@@ -80,6 +81,7 @@ client.on("messageCreate", async message => {
     const guilds = db.guilds as Record<string, Record<string, number>>
     if (message.author.bot) return;
     if (!guilds[message.guildId!]["enabled"]) return;
+    const CURSE_WORDS = (await axios.get("https://raw.githubusercontent.com/iPigTW/sorutobot/refs/heads/main/src/curse.json")).data["words"];
     for (const curse of CURSE_WORDS) {
         if (message.content.includes(curse)) {
             let count = guilds[message.guildId!][message.author.id] || 0;
