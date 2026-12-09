@@ -83,8 +83,12 @@ client.on("messageCreate", async message => {
     if (guilds[message.guildId!] === undefined) return;
     if (!guilds[message.guildId!]["enabled"]) return;
     const CURSE_WORDS = (await axios.get("https://raw.githubusercontent.com/iPigTW/sorutobot/refs/heads/main/src/curse.json")).data["words"];
+    let messageContent = message.content.toLowerCase()
+    for (const [id, user] of message.mentions.users) {
+        messageContent.replace("<@"+id+">", user.displayName);
+    }
     for (const curse of CURSE_WORDS) {
-        if (message.content.toLowerCase().includes(curse)) {
+        if (messageContent.includes(curse)) {
             let count = guilds[message.guildId!][message.author.id] || 0;
             count += 1
             guilds[message.guildId!][message.author.id] = count;

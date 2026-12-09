@@ -24,7 +24,7 @@ async function execute(interaction: ChatInputCommandInteraction) {
         let description = "";
         for (const [user, count] of Object.entries(guilds[interaction.guildId!])) {
             if (user === "enabled") continue;
-            description += "<@" + user + ">: " + count;
+            description += "<@" + user + ">: " + count + "\n";
         }
         message.setDescription(description);
         await interaction.reply({ embeds: [message] })
