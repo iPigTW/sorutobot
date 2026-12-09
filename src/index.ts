@@ -105,7 +105,7 @@ client.on("messageCreate", async message => {
             break;
         }
     }
-    console.log(fetchLastMessages(message));
+    console.log(await fetchLastMessages(message));
 })
 
 const commandData = []
