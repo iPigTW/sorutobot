@@ -18,13 +18,13 @@ async function execute(interaction: ChatInputCommandInteraction) {
     const option = interaction.options.getString("option")
     const dbRaw = await fs.readFile(DB_PATH, "utf-8");
     const db = JSON.parse(dbRaw);
-    const guilds = db.guilds as Record<string, Record<string, number>>;
+    const guilds = db.guilds as Record<string, Record<string, Record<string, string | number>>>;
     if (option === "check") {
         let message = new EmbedBuilder().setTitle("髒話次數")
         let description = "";
-        for (const [user, count] of Object.entries(guilds[interaction.guildId!])) {
+        for (const [user, data] of Object.entries(guilds[interaction.guildId!])) {
             if (user === "enabled") continue;
-            description += "<@" + user + ">: " + count + "\n";
+            description += "<@" + user + ">: " + data["count"] + "\n";
         }
         message.setDescription(description);
         await interaction.reply({ embeds: [message] })
@@ -33,9 +33,9 @@ async function execute(interaction: ChatInputCommandInteraction) {
             await interaction.reply("https://giphy.com/embed/9x07BxFuLA8jrRB4I8");
             return;
         }
-        for (const [user, _] of Object.entries(guilds[interaction.guildId!])) {
-            if (user === "enabled") continue;
-            guilds[interaction.guildId!][user] = 0;
+        for (const [user, data] of Object.entries(guilds[interaction.guildId!])) {
+            if (user === "enabled" || typeof data === "number" ) continue;
+            guilds[interaction.guildId!][user]["count"] = 0;
             await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2));
         }
         await interaction.reply("清除完畢")

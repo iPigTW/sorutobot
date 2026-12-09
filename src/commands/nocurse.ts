@@ -15,8 +15,10 @@ async function execute(interaction: ChatInputCommandInteraction) {
     const dbRaw = await fs.readFile(DB_PATH, "utf-8");
     const db = JSON.parse(dbRaw);
     const guilds = db.guilds as Record<string, Record<string, number>>;
-    guilds[interaction.guildId!]["enabled"] = enabled;
-    await interaction.reply(enabled ? "髒話偵測已開啟" : "髒話偵測已關閉")
+    const guildId = interaction.guildId!;
+    if (!guilds[guildId]) guilds[guildId] = {};
+    guilds[guildId]["enabled"] = enabled;
     await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2));
+    await interaction.reply(enabled ? "髒話偵測已開啟" : "髒話偵測已關閉");
 }
 export default { data, execute }
