@@ -21,7 +21,7 @@ async function execute(interaction: ChatInputCommandInteraction) {
     const guilds = db.guilds as Record<string, Record<string, Record<string, string | number>>>;
     if (option === "check") {
         let message = new EmbedBuilder().setTitle("髒話次數")
-        let description = "";
+        let description = " ";
         for (const [user, data] of Object.entries(guilds[interaction.guildId!])) {
             if (user === "enabled") continue;
             description += "<@" + user + ">: " + data["count"] + "\n";
