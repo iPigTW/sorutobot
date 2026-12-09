@@ -37,7 +37,6 @@ async function execute(interaction: ChatInputCommandInteraction) {
         for (const [user, data] of Object.entries(guilds[interaction.guildId!])) {
             if (user === "enabled" || typeof data === "number") continue;
             guilds[interaction.guildId!][user]["count"] = 0;
-            guilds[interaction.guildId!][user]["lastDetection"] = Number(interaction.channel?.lastMessageId);
             await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2));
         }
     }
