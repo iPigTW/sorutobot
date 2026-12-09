@@ -1,4 +1,4 @@
-import { ChatInputCommandInteraction, MessageFlags, SlashCommandBuilder } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder, MessageFlags, SlashCommandBuilder } from "discord.js";
 import path from "path";
 import fs from "fs/promises";
 const DB_PATH = path.join(__dirname, "../db.json");
@@ -20,12 +20,12 @@ async function execute(interaction: ChatInputCommandInteraction) {
     const db = JSON.parse(dbRaw);
     const guilds = db.guilds as Record<string, Record<string, number>>;
     if (option === "check") {
-        let message = "以下是本群組罵髒話的次數\n";
+        let message = new EmbedBuilder().setTitle("髒話次數")
         for (const [user, count] of Object.entries(guilds[interaction.guildId!])) {
             if (user === "enabled") continue;
-            message += "<@" + user + ">: " + count + "\n";
+            message.addFields({ name: "<@" + user + ">", value: count.toString() });
         }
-        await interaction.reply({ content: message });
+        await interaction.reply({ embeds: [message] })
     } else if (option === "clear") {
         if (interaction.member?.user.id != "1113319860760494161") {
             await interaction.reply("https://giphy.com/embed/9x07BxFuLA8jrRB4I8");
