@@ -78,9 +78,12 @@ client.on(Events.InteractionCreate, async interaction => {
 async function fetchLastMessages(message: Message) {
     const author = message.author;
     const channel = message.channel;
-    const messages = (await channel.messages.fetch({ limit: 10, before: message.id })).filter(msg => msg.author === author).values;
-    return messages.toString()
-
+    const messages = (await channel.messages.fetch({ limit: 10, before: message.id })).filter(msg => msg.author === author).values();
+    let content = "";
+    for (const msg of messages) {
+        content+=msg.content.toLowerCase().replaceAll(" ", "").replaceAll("\n", "");
+    }
+    return content;
 }
 
 client.on("messageCreate", async message => {
