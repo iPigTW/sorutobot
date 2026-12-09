@@ -83,7 +83,7 @@ client.on("messageCreate", async message => {
     if (!guilds[message.guildId!]["enabled"]) return;
     const CURSE_WORDS = (await axios.get("https://raw.githubusercontent.com/iPigTW/sorutobot/refs/heads/main/src/curse.json")).data["words"];
     for (const curse of CURSE_WORDS) {
-        if (message.content.toLowerCase().includes(curse)) {
+        if (message.content.toLowerCase().replace(/[^\x20-\x7E]/g, '').includes(curse)) { // regex to remove non emoji
             let count = guilds[message.guildId!][message.author.id] || 0;
             count += 1
             guilds[message.guildId!][message.author.id] = count;
