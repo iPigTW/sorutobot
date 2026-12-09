@@ -33,12 +33,13 @@ async function execute(interaction: ChatInputCommandInteraction) {
             await interaction.reply("https://giphy.com/embed/9x07BxFuLA8jrRB4I8");
             return;
         }
+        await interaction.reply("清除完畢")
         for (const [user, data] of Object.entries(guilds[interaction.guildId!])) {
-            if (user === "enabled" || typeof data === "number" ) continue;
+            if (user === "enabled" || typeof data === "number") continue;
             guilds[interaction.guildId!][user]["count"] = 0;
+            guilds[interaction.guildId!][user]["lastDetection"] = Number(interaction.channel?.lastMessageId);
             await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2));
         }
-        await interaction.reply("清除完畢")
     }
 }
 export default { data, execute }

@@ -78,7 +78,7 @@ client.on(Events.InteractionCreate, async interaction => {
 async function fetchLastMessages(message: Message, lastDetection: number) {
     const author = message.author;
     const channel = message.channel;
-    const option = lastDetection ? { limit: 100, before: message.id, after: lastDetection.toString() } : { limit: 10, before: message.id};
+    const option = lastDetection !== 0 ? { limit: 100, before: message.id, after: lastDetection.toString() } : { limit: 10, before: message.id};
     const messages = Array.from((await channel.messages.fetch(option)).filter(msg => msg.author === author).values()).reverse();
     let content = "";
     for (const msg of messages) {
@@ -114,6 +114,7 @@ client.on("messageCreate", async message => {
             break;
         }
     }
+    console.log(lastMessageContents)
 })
 
 const commandData = []
