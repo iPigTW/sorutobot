@@ -21,10 +21,12 @@ async function execute(interaction: ChatInputCommandInteraction) {
     const guilds = db.guilds as Record<string, Record<string, number>>;
     if (option === "check") {
         let message = new EmbedBuilder().setTitle("髒話次數")
+        let description = "";
         for (const [user, count] of Object.entries(guilds[interaction.guildId!])) {
             if (user === "enabled") continue;
-            message.addFields({ name: "<@" + user + ">", value: count.toString() });
+            description += "<@" + user + ">: " + count;
         }
+        message.setDescription(description);
         await interaction.reply({ embeds: [message] })
     } else if (option === "clear") {
         if (interaction.member?.user.id != "1113319860760494161") {
