@@ -1,5 +1,5 @@
 import { promises as fs } from "fs";
-import { AutocompleteInteraction, ChatInputCommandInteraction, Client, Collection, EmbedBuilder, Events, GatewayIntentBits, MessageFlags, Options, parseEmoji, REST, Routes, SlashCommandBuilder, type SlashCommandOptionsOnlyBuilder } from 'discord.js';
+import { AutocompleteInteraction, ChatInputCommandInteraction, Client, Collection, EmbedBuilder, Events, GatewayIntentBits, Message, MessageFlags, Options, parseEmoji, REST, Routes, SlashCommandBuilder, type SlashCommandOptionsOnlyBuilder } from 'discord.js';
 import path from "path";
 // importing commands
 import dict from "./commands/dict"
@@ -75,6 +75,14 @@ client.on(Events.InteractionCreate, async interaction => {
     }
 });
 
+async function fetchLastMessages(message: Message) {
+    const author = message.author;
+    const channel = message.channel;
+    const messages = (await channel.messages.fetch({ limit: 10, before: message.id })).filter(msg => msg.author === author).values;
+    return messages.toString()
+
+}
+
 client.on("messageCreate", async message => {
     const dbRaw = await fs.readFile(DB_PATH, "utf-8");
     const db = JSON.parse(dbRaw);
@@ -83,9 +91,9 @@ client.on("messageCreate", async message => {
     if (guilds[message.guildId!] === undefined) return;
     if (!guilds[message.guildId!]["enabled"]) return;
     const CURSE_WORDS = (await axios.get("https://raw.githubusercontent.com/iPigTW/sorutobot/refs/heads/main/src/curse.json")).data["words"];
-    let messageContent = message.content.toLowerCase()
+    let messageContent = message.content.toLowerCase().replaceAll(" ", "").replaceAll("\n", "");
     for (const [id, user] of message.mentions.users) {
-        messageContent.replace("<@"+id+">", user.displayName);
+        messageContent.replace("<@" + id + ">", user.displayName);
     }
     for (const curse of CURSE_WORDS) {
         if (messageContent.includes(curse)) {
@@ -97,6 +105,7 @@ client.on("messageCreate", async message => {
             break;
         }
     }
+    console.log(fetchLastMessages(message));
 })
 
 const commandData = []
