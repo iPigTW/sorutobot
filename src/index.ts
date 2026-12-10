@@ -106,20 +106,22 @@ client.on("messageCreate", async message => {
         lastMessageContents.replace("<@" + id + ">", user.displayName);
     }
     for (const curse of CURSE_WORDS) {
-        if (lastMessageContents.includes(curse))
+        if (lastMessageContents.includes(curse)) {
             if (curse === "操" && lastMessageContents.length > 1) {
                 const whitelist = ["場", "作"]
                 if (whitelist.includes(lastMessageContents[lastMessageContents.indexOf(curse) + 1]) || lastMessageContents.indexOf(curse) > 0 && lastMessageContents[lastMessageContents.indexOf(curse) - 1] === "曹") {
                     continue;
                 }
-                let count = guild[message.author.id]["count"] || 0;
-                count += 1
-                guild[message.author.id]["count"] = count;
-                guild[message.author.id]["lastDetection"] = Number(message.id);
-                await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2));
-                await message.reply("你剛罵了 **" + curse + "** 目前講了 **" + count + "** 次髒話")
-                break;
+
             }
+            let count = guild[message.author.id]["count"] || 0;
+            count += 1
+            guild[message.author.id]["count"] = count;
+            guild[message.author.id]["lastDetection"] = Number(message.id);
+            await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2));
+            await message.reply("你剛罵了 **" + curse + "** 目前講了 **" + count + "** 次髒話")
+            break;
+        }
     }
     console.log(lastMessageContents);
 })
