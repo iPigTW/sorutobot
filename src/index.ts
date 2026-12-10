@@ -82,10 +82,11 @@ async function fetchLastMessages(message: Message, lastDetection: number) {
     const messages = Array.from((await channel.messages.fetch(option)).filter(msg => msg.author === author && now - msg.createdTimestamp < 10000).values()).reverse();
     let content = "";
     for (const msg of messages) {
-        if (msg.id === lastDetection.toString()) continue;
+        if (msg.id === lastDetection.toString()) {
+            console.log("fetched lastDetection again")
+        };
         content += msg.content.toLowerCase().replaceAll(" ", "").replaceAll("\n", "");
     }
-    console.log(lastDetection !== 0);
     return lastDetection !== 0 ? content : content + message.content;
 }
 
@@ -114,7 +115,6 @@ client.on("messageCreate", async message => {
                 if (whitelist.includes(lastMessageContents[lastMessageContents.indexOf(curse) + 1]) || lastMessageContents.indexOf(curse) > 0 && lastMessageContents[lastMessageContents.indexOf(curse) - 1] === "曹") {
                     continue;
                 }
-
             }
             let count = guild[message.author.id]["count"] || 0;
             count += 1
