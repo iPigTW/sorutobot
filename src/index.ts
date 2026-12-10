@@ -85,6 +85,7 @@ async function fetchLastMessages(message: Message, lastDetection: number) {
         if (msg.id === lastDetection.toString()) continue;
         content += msg.content.toLowerCase().replaceAll(" ", "").replaceAll("\n", "");
     }
+    console.log(lastDetection !== 0);
     return lastDetection !== 0 ? content : content + message.content;
 }
 
