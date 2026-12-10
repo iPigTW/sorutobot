@@ -61,7 +61,6 @@ client.on(Events.InteractionCreate, async interaction => {
     }
     if (interaction.isAutocomplete()) {
         const command = commands.get(interaction.commandName);
-
         if (!command) {
             console.error(`No command matching ${interaction.commandName} was found.`);
             return;
@@ -75,11 +74,11 @@ client.on(Events.InteractionCreate, async interaction => {
     }
 });
 
-async function fetchLastMessages(message: Message) {
+async function fetchLastMessages(message: Message, lastDetection: number) {
     const now = Date.now();
     const author = message.author;
     const channel = message.channel;
-    const option =  { limit: 100, before: message.id};
+    const option = lastDetection !== 0 ? { limit: 100, before: message.id, after: lastDetection.toString() } : { limit: 100, before: message.id };
     const messages = Array.from((await channel.messages.fetch(option)).filter(msg => msg.author === author && now - msg.createdTimestamp < 10000).values()).reverse();
     let content = "";
     for (const msg of messages) {
@@ -96,10 +95,12 @@ client.on("messageCreate", async message => {
     if (message.author.bot) return;
     if (!guild) return;
     if (!guild["enabled"]) return;
-    if (!guild[message.author.id]) guild[message.author.id] = { count: 0 };
+    if (!guild[message.author.id]) guild[message.author.id] = { lastDetection: 0, count: 0 };
+    if (!guild[message.author.id]["lastDetection"]) guild[message.author.id]["lastDetection"] = 0;
     const CURSE_WORDS = (await axios.get("https://raw.githubusercontent.com/iPigTW/sorutobot/refs/heads/main/src/curse.json")).data["words"];
+    let lastDetection = guild[message.author.id]["lastDetection"]
     let messageContent = message.content.toLowerCase().replaceAll(" ", "").replaceAll("\n", "");
-    let lastMessageContents = await fetchLastMessages(message)+messageContent;
+    let lastMessageContents = await fetchLastMessages(message, lastDetection) + messageContent;
     for (const [id, user] of message.mentions.users) {
         lastMessageContents.replace("<@" + id + ">", user.displayName);
     }
@@ -108,6 +109,7 @@ client.on("messageCreate", async message => {
             let count = guild[message.author.id]["count"] || 0;
             count += 1
             guild[message.author.id]["count"] = count;
+            guild[message.author.id]["lastDetection"] = Number(message.id);
             await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2));
             await message.reply("你剛罵了 **" + curse + "** 目前講了 **" + count + "** 次髒話")
             break;

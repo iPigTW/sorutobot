@@ -36,7 +36,7 @@ async function execute(interaction: ChatInputCommandInteraction) {
         await interaction.reply("清除完畢")
         for (const [user, data] of Object.entries(guilds[interaction.guildId!])) {
             if (user === "enabled" || typeof data === "number") continue;
-            guilds[interaction.guildId!][user]["count"] = 0;
+            delete guilds[interaction.guildId!][user];
             await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2));
         }
     }
