@@ -88,11 +88,12 @@ async function fetchLastMessages(message: Message, lastDetection: number) {
 }
 
 client.on("messageCreate", async message => {
+    if (message.author.bot) return;
+    if (message.channelId === "1564657268916617296") return;
     const dbRaw = await fs.readFile(DB_PATH, "utf-8");
     const db = JSON.parse(dbRaw);
     const guilds = db.guilds as Record<string, Record<string, Record<string, number>>>;
     const guild = guilds[message.guildId!];
-    if (message.author.bot) return;
     if (!guild) return;
     if (!guild["enabled"]) return;
     if (!guild[message.author.id]) guild[message.author.id] = { lastDetection: 0, count: 0 };
