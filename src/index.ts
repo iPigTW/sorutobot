@@ -75,11 +75,11 @@ client.on(Events.InteractionCreate, async interaction => {
 });
 
 async function fetchLastMessages(message: Message) {
-
     const dbRaw = await fs.readFile(DB_PATH, "utf-8");
     const db = JSON.parse(dbRaw);
     const guilds = db.guilds as Record<string, Record<string, Record<string, number>>>;
     const guild = guilds[message.guildId!];
+    if (!guild[message.author.id]) guild[message.author.id] = { lastDetection: 0, count: 0 };
     if (!guild[message.author.id]["lastDetection"]) guild[message.author.id]["lastDetection"] = 0;
     const lastDetection = guild[message.author.id]["lastDetection"] || 0
     const now = Date.now();
