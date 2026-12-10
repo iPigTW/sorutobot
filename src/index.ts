@@ -75,10 +75,12 @@ client.on(Events.InteractionCreate, async interaction => {
 });
 
 async function fetchLastMessages(message: Message) {
+
     const dbRaw = await fs.readFile(DB_PATH, "utf-8");
     const db = JSON.parse(dbRaw);
     const guilds = db.guilds as Record<string, Record<string, Record<string, number>>>;
     const guild = guilds[message.guildId!];
+    if (!guild[message.author.id]["lastDetection"]) guild[message.author.id]["lastDetection"] = 0;
     const lastDetection = guild[message.author.id]["lastDetection"] || 0
     const now = Date.now();
     const author = message.author;
@@ -105,7 +107,6 @@ client.on("messageCreate", async message => {
     if (!guild) return;
     if (!guild["enabled"]) return;
     if (!guild[message.author.id]) guild[message.author.id] = { lastDetection: 0, count: 0 };
-    if (!guild[message.author.id]["lastDetection"]) guild[message.author.id]["lastDetection"] = 0;
     const CURSE_WORDS = (await axios.get("https://raw.githubusercontent.com/iPigTW/sorutobot/refs/heads/main/src/curse.json")).data["words"];
     let lastMessageContents = await fetchLastMessages(message);
     for (const [id, user] of message.mentions.users) {
