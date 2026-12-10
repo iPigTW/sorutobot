@@ -82,6 +82,7 @@ async function fetchLastMessages(message: Message, lastDetection: number) {
     const messages = Array.from((await channel.messages.fetch(option)).filter(msg => msg.author === author && now - msg.createdTimestamp < 10000).values()).reverse();
     let content = "";
     for (const msg of messages) {
+        if (msg.id === lastDetection.toString()) continue;
         content += msg.content.toLowerCase().replaceAll(" ", "").replaceAll("\n", "");
     }
     return lastDetection !== 0 ? content : content + message.content;
