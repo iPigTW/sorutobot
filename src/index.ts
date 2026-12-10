@@ -74,7 +74,12 @@ client.on(Events.InteractionCreate, async interaction => {
     }
 });
 
-async function fetchLastMessages(message: Message, lastDetection: number) {
+async function fetchLastMessages(message: Message) {
+    const dbRaw = await fs.readFile(DB_PATH, "utf-8");
+    const db = JSON.parse(dbRaw);
+    const guilds = db.guilds as Record<string, Record<string, Record<string, number>>>;
+    const guild = guilds[message.guildId!];
+    const lastDetection = guild[message.author.id]["lastDetection"]
     const now = Date.now();
     const author = message.author;
     const channel = message.channel;
@@ -102,9 +107,8 @@ client.on("messageCreate", async message => {
     if (!guild[message.author.id]) guild[message.author.id] = { lastDetection: 0, count: 0 };
     if (!guild[message.author.id]["lastDetection"]) guild[message.author.id]["lastDetection"] = 0;
     const CURSE_WORDS = (await axios.get("https://raw.githubusercontent.com/iPigTW/sorutobot/refs/heads/main/src/curse.json")).data["words"];
-    let lastDetection = guild[message.author.id]["lastDetection"]
-    let messageContent = message.content.toLowerCase().replaceAll(" ", "").replaceAll("\n", "");
-    let lastMessageContents = await fetchLastMessages(message, lastDetection);
+    
+    let lastMessageContents = await fetchLastMessages(message);
     for (const [id, user] of message.mentions.users) {
         lastMessageContents.replace("<@" + id + ">", user.displayName);
     }
