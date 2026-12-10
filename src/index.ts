@@ -84,7 +84,7 @@ async function fetchLastMessages(message: Message, lastDetection: number) {
     for (const msg of messages) {
         content += msg.content.toLowerCase().replaceAll(" ", "").replaceAll("\n", "");
     }
-    return content;
+    return lastDetection !== 0 ? content : content + message.content;
 }
 
 client.on("messageCreate", async message => {
@@ -100,7 +100,7 @@ client.on("messageCreate", async message => {
     const CURSE_WORDS = (await axios.get("https://raw.githubusercontent.com/iPigTW/sorutobot/refs/heads/main/src/curse.json")).data["words"];
     let lastDetection = guild[message.author.id]["lastDetection"]
     let messageContent = message.content.toLowerCase().replaceAll(" ", "").replaceAll("\n", "");
-    let lastMessageContents = await fetchLastMessages(message, lastDetection) + messageContent;
+    let lastMessageContents = await fetchLastMessages(message, lastDetection);
     for (const [id, user] of message.mentions.users) {
         lastMessageContents.replace("<@" + id + ">", user.displayName);
     }
